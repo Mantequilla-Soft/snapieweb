@@ -292,7 +292,13 @@ MEMO: ${generatedKeys.memo.private}`
     setError('')
     
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/faucet/request-account`, {
+      // Prefer local serverless proxy to avoid CORS issues when hosted on Vercel
+      const proxyEndpoint = '/api/faucet/request-account'
+      const fallbackEndpoint = `${import.meta.env.VITE_API_BASE_URL}/faucet/request-account`
+
+      const target = (await fetch(proxyEndpoint, { method: 'OPTIONS' }).then(r => r.ok).catch(() => false)) ? proxyEndpoint : fallbackEndpoint
+
+      const response = await fetch(target, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -311,17 +317,20 @@ MEMO: ${generatedKeys.memo.private}`
       })
       
       if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ message: 'Unknown error' }))
-        throw new Error(errorData.message || `HTTP error! status: ${response.status}`)
+        const text = await response.text().catch(() => '')
+        let errObj = { message: `HTTP ${response.status}` }
+  try { errObj = JSON.parse(text) } catch { /* ignore */ }
+        throw new Error(errObj.message || `HTTP error! status: ${response.status}`)
       }
       
-      // Success - we don't need the response data for now
-      await response.json()
+      // Success - parse response to show the message if present
+      const respData = await response.json().catch(() => ({}))
+      console.log('Account request response:', respData)
       setIsSubmitted(true)
       
     } catch (error) {
       console.error('Account request failed:', error)
-      setError('Failed to submit account request. Please try again.')
+      setError(error instanceof Error ? error.message : 'Failed to submit account request. Please try again.')
     } finally {
       setIsSubmitting(false)
     }

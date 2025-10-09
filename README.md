@@ -19,35 +19,57 @@ If you are developing a production application, we recommend updating the config
 export default defineConfig([
   globalIgnores(['dist']),
   {
-    # Snapie — Landing page (Vite + React + TypeScript)
+    # Snapie — Landing page and demo UI
 
-    This repository is the Snapie landing page and demo UI (Vite + React + TypeScript). It displays a trending feed of Hive "snaps" and implements media handling (images, direct videos, YouTube embeds) and a responsive masonry-style layout.
+    Snapshot: a concise overview
+    ----------------------------
+    Snapie is a small landing page and front-end demo for the Snapie/Hive social feed. It fetches trending "snaps" from Hive containers and renders them with first-class media handling: images (markdown & HTML), direct video files (.mp4/.webm), and YouTube embeds. The UI uses a responsive masonry (Pinterest-like) layout so visual content reads naturally.
 
-    This README covers how to run locally, build, and deploy to Vercel with a custom domain.
+    Why this repo exists
+    --------------------
+    - Demonstrate a lightweight Vite + React + TypeScript front-end for Snapie.
+    - Provide a production-ready static site (built to `dist/`) that can be hosted on Vercel or any static host.
+    - Show Hive integration patterns (fetching posts, replies, JSON metadata).
 
-    ## Quick start
+    Key features
+    ------------
+    - Trending feed from Hive (peak.snaps container)
+    - Media extraction and rendering:
+      - Markdown images and HTML <img> tags
+      - Direct video files (.mp4, .webm, .ogg, etc.) rendered with <video>
+      - YouTube detection and iframe embed
+    - Real Hive avatars pulled from images.hive.blog
+    - Payout display (pending or total) and basic engagement stats
+    - Responsive masonry layout using CSS columns (1–3 columns)
+    - Account request UI wired to `/faucet/request-account`
 
-    Prerequisites:
-    - Node.js 18+ (or a recent LTS)
-    - npm or yarn
+    Repository layout
+    -----------------
+    - `src/` — React source code
+      - `components/TrendingSnaps.tsx` — main feed component and media utilities
+      - `components/Downloads.tsx`, `Hero.tsx`, `AccountRequest.tsx`, etc. — landing page sections
+      - `services/hiveApi.ts` — central Hive fetch helpers
+    - `index.html`, `vite.config.ts`, `package.json` — build config
+    - `dist/` — generated production output after `npm run build`
 
-    Run locally:
+    Quick start (developer)
+    -----------------------
+    Requirements:
+    - Node.js 18+ (LTS recommended)
+    - npm (or yarn)
+
+    Install and run locally:
 
     ```bash
-    # install
     npm ci
-
-    # development server (hot reload)
-    npm run dev
-
-    # open http://localhost:5173
+    npm run dev    # starts Vite at http://localhost:5173
     ```
 
-    Build for production:
+    Build production assets:
 
     ```bash
     npm run build
-    # output will be in the `dist/` directory
+    # `dist/` will contain the static site
     ```
 
     Preview production build locally:
@@ -57,46 +79,45 @@ export default defineConfig([
     # or: npx http-server dist
     ```
 
-    ## Environment variables
+    Environment variables
+    ---------------------
+    This project reads only Vite client variables (prefixed with `VITE_`). Set them in your environment or in your hosting provider (Vercel recommended):
 
-    This project uses Vite-style variables prefixed with `VITE_`.
+    - `VITE_API_BASE_URL` — URL to the backend API used for account requests and any server-side endpoints (example used here: `https://menosoft.xyz`).
 
-    - `VITE_API_BASE_URL` — URL of your backend API (example used in code: `https://menosoft.xyz`).
+    Important: client-side env vars are public. Do not store secrets here.
 
-    Do not store secrets in client-side env vars. Add these variables in your Vercel project settings for production.
-
-    ## Deployment (Vercel)
-
-    1. Push your repository to GitHub (or GitLab/Bitbucket).
-    2. Create a new Vercel project and import this repository.
+    Deploying to Vercel (recommended)
+    --------------------------------
+    1. Push this repo to GitHub.
+    2. In Vercel, import the repository and create a new project.
        - Build Command: `npm run build`
        - Output Directory: `dist`
-    3. In Vercel Project Settings → Environment Variables, add `VITE_API_BASE_URL` (and any other `VITE_` vars).
-    4. Add your custom domain (for example `snapie.xyz`) in Vercel → Domains and follow the DNS instructions Vercel provides.
+    3. Add `VITE_` environment variables in the Vercel project settings.
+    4. Add a custom domain (e.g. `snapie.xyz`) and follow Vercel's verification DNS records.
 
-    DNS notes (typical):
-    - Apex (`snapie.xyz`): A → 76.76.21.21
+    Typical DNS records for Vercel:
+
+    - Apex (`snapie.xyz`): A → `76.76.21.21`
     - `www.snapie.xyz`: CNAME → `cname.vercel-dns.com.`
 
-    If you use Cloudflare, set DNS entries to DNS-only (grey cloud) while Vercel verifies the domain.
+    Note: If you use Cloudflare, set DNS entries to DNS-only (grey cloud) to allow Vercel to verify TLS.
 
-    ## What this project contains
+    Contributing and development notes
+    ----------------------------------
+    - Keep the `VITE_` prefix for variables you want available in the browser.
+    - The Hive fetcher uses public API nodes; if you run into rate limits, consider swapping or adding node endpoints in `src/services/hiveApi.ts`.
 
-    - `src/` — React components and styles
-    - `src/components/TrendingSnaps.tsx` — Trending feed, media extraction, avatars, payouts, masonry layout
-    - `src/services/hiveApi.ts` — Hive API helpers used to fetch trending snaps
-    - `dist/` — production build output (generated)
+    Planned improvements (next steps)
+    --------------------------------
+    - Better chunking / code-splitting for large dhive bundles
+    - Server-side rendering (optional) for improved SEO
+    - Add tests for media extraction utilities
 
-    ## Tips and troubleshooting
-
-    - If Vercel fails to detect Vite, explicitly set the build command and output directory as above.
-    - Ensure all `VITE_` env vars are set in the Vercel dashboard — `.env` files are only used locally.
-    - Large bundles: the `@hiveio/dhive` dependency can produce large chunks; consider code-splitting if needed.
-
-    ## License
-
+    License
+    -------
     MIT
 
-    ---
-
-    If you want, I can add a `DEPLOY.md` with step-by-step screenshots for the Vercel setup and DNS records. Want me to add that and commit it? 
+    Contact
+    -------
+    If you want me to add a `DEPLOY.md` with step-by-step Vercel/DNS screenshots or to wire up a CI/CD preview, say the word and I will add it.

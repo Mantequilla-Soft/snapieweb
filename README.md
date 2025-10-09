@@ -118,6 +118,4 @@ export default defineConfig([
     -------
     MIT
 
-    Contact
-    -------
-    If you want me to add a `DEPLOY.md` with step-by-step Vercel/DNS screenshots or to wire up a CI/CD preview, say the word and I will add it.
+    

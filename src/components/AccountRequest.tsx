@@ -292,7 +292,7 @@ MEMO: ${generatedKeys.memo.private}`
     setError('')
     
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/requestaccount`, {
+      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/faucet/request-account`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

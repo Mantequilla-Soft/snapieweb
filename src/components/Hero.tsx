@@ -1,8 +1,4 @@
-interface HeroProps {
-  onPreviewClick: () => void
-}
-
-export default function Hero({ onPreviewClick }: HeroProps) {
+export default function Hero() {
   return (
     <section className="relative bg-gradient-to-br from-twitter-white to-twitter-extra-light-gray py-20 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
@@ -15,16 +11,10 @@ export default function Hero({ onPreviewClick }: HeroProps) {
             Snapie brings social media to the blockchain. Share your moments, 
             connect with others, and earn cryptocurrency rewards for your content.
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-            <button 
-              onClick={onPreviewClick}
-              className="bg-twitter-blue hover:bg-twitter-dark-blue text-white font-semibold py-3 px-8 rounded-full transition-colors duration-200"
-            >
-              Preview App
-            </button>
+          <div className="flex justify-center">
             <a 
               href="#downloads" 
-              className="text-twitter-blue hover:text-twitter-dark-blue font-semibold py-3 px-8 border border-twitter-blue hover:border-twitter-dark-blue rounded-full transition-colors duration-200"
+              className="bg-twitter-blue hover:bg-twitter-dark-blue text-white font-semibold py-3 px-8 rounded-full transition-colors duration-200"
             >
               Download Now
             </a>

@@ -39,6 +39,11 @@ interface HivePost {
   author: string
   created: string
   json_metadata: string
+  pending_payout_value?: string
+  total_payout_value?: string
+  curator_payout_value?: string
+  net_votes?: number
+  children?: number
   [key: string]: unknown
 }
 
@@ -198,6 +203,57 @@ class HiveApiService {
       new Date().toISOString(), // before_date
       limit
     ])
+  }
+
+  /**
+   * Get trending snaps from peak.snaps containers
+   */
+  async getTrendingSnaps(limit: number = 20): Promise<HivePost[]> {
+    try {
+      // Get recent containers from peak.snaps
+      const discussions = await this.call<HivePost[]>('condenser_api.get_discussions_by_blog', [
+        {
+          tag: 'peak.snaps',
+          limit: Math.min(limit, 20), // Reasonable limit
+        },
+      ]);
+
+      const allSnaps: HivePost[] = [];
+
+      // Fetch snaps from each container
+      for (const discussion of discussions) {
+        try {
+          const replies = await this.call<HivePost[]>('condenser_api.get_content_replies', [
+            discussion.author,
+            discussion.permlink,
+          ]);
+
+          allSnaps.push(...replies);
+        } catch {
+          console.warn('Failed to fetch replies for container:', discussion.permlink);
+        }
+      }
+
+      // Sort by payout (trending) and take top results
+      const trendingSnaps = allSnaps
+        .sort((a, b) => this.calculatePayout(b) - this.calculatePayout(a))
+        .slice(0, 50); // Limit to top 50 trending snaps
+
+      return trendingSnaps;
+    } catch (error) {
+      console.error('Failed to fetch trending snaps:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Calculate total payout for sorting
+   */
+  private calculatePayout(snap: HivePost): number {
+    const pending = parseFloat(snap.pending_payout_value?.replace(' HBD', '') || '0');
+    const total = parseFloat(snap.total_payout_value?.replace(' HBD', '') || '0');
+    const curator = parseFloat(snap.curator_payout_value?.replace(' HBD', '') || '0');
+    return pending + total + curator;
   }
 
   /**

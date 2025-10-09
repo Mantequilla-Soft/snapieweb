@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Hero from './components/Hero'
+import TrendingSnaps from './components/TrendingSnaps'
 import Downloads from './components/Downloads'
 import Team from './components/Team'
 import FAQ from './components/FAQ'
@@ -38,7 +39,8 @@ function App() {
 
       {/* Main Content */}
       <main className="pt-16">
-        <Hero onPreviewClick={() => setIsModalOpen(true)} />
+        <Hero />
+        <TrendingSnaps />
         <Downloads />
         <Team />
         <FAQ />

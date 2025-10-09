@@ -101,6 +101,46 @@ class HiveApiService {
     const { timeout = 8000, maxRetries = this.nodes.length } = options
     let lastError: Error | null = null
 
+    // If a server-side API base URL is available, proxy requests through it to avoid CORS
+    const apiBase = import.meta.env.VITE_API_BASE_URL || ''
+    const proxyUrl = apiBase ? `${apiBase.replace(/\/+$/, '')}/hive/proxy` : ''
+
+    if (proxyUrl) {
+      try {
+        console.log('➡️ Using server proxy for Hive calls:', proxyUrl)
+        const controller = new AbortController()
+        const timeoutId = setTimeout(() => controller.abort(), timeout)
+
+        const response = await fetch(proxyUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ method, params, id: Date.now() }),
+          signal: controller.signal
+        })
+
+        clearTimeout(timeoutId)
+
+        if (!response.ok) {
+          throw new Error(`Proxy HTTP error: ${response.status}`)
+        }
+
+        const payload = await response.json()
+        if (payload.error) {
+          throw new Error(`Proxy RPC error: ${payload.error}`)
+        }
+
+        // If proxy returned 'result' (normalized) return it; otherwise, try to infer
+        const result = payload.result ?? payload
+        return result as T
+      } catch (err) {
+        lastError = err instanceof Error ? err : new Error(String(err))
+        console.warn('Proxy call failed, falling back to direct nodes:', lastError.message)
+        // Fall through to direct node calls below
+      }
+    }
+
     // Try up to maxRetries nodes
     for (let i = 0; i < Math.min(maxRetries, this.nodes.length); i++) {
       const node = this.nodes[i]
